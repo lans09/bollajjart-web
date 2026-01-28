@@ -1,40 +1,105 @@
-import fs from 'fs';
-import path from 'path';
+import { PrismaClient } from "@prisma/client";
+import { Artwork as PrismaArtwork } from "@prisma/client";
 import { Artwork } from '@/types/artwork';
+import { Pool } from "pg";
+import { PrismaPg } from "@prisma/adapter-pg";
 
-const dataDir = path.join(process.cwd(), 'data');
-const artworksFile = path.join(dataDir, 'artworks.json');
+// Prevent multiple instances in dev
+const globalForPrisma = global as unknown as { prisma: PrismaClient };
 
-// Ensure data directory exists
-if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
-}
+const connectionString = `${process.env.DATABASE_URL}`;
+const pool = new Pool({
+    connectionString,
+    ssl: { rejectUnauthorized: false }
+});
+const adapter = new PrismaPg(pool);
+
+export const prisma = globalForPrisma.prisma || new PrismaClient({ adapter });
+
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
 export async function getArtworks(): Promise<Artwork[]> {
     try {
-        if (!fs.existsSync(artworksFile)) {
-            return [];
-        }
-        const data = fs.readFileSync(artworksFile, 'utf-8');
-        return JSON.parse(data);
+        const artworks = await prisma.artwork.findMany({
+            orderBy: { createdAt: 'desc' }
+        });
+        return artworks as unknown as Artwork[]; // Cast to match existing type if strict
     } catch (error) {
-        console.error("Error reading artworks:", error);
+        console.error("Failed to fetch artworks:", error);
         return [];
     }
 }
 
-export async function saveArtworks(artworks: Artwork[]): Promise<void> {
+export async function getArtworkById(id: string): Promise<Artwork | undefined> {
     try {
-        fs.writeFileSync(artworksFile, JSON.stringify(artworks, null, 2), 'utf-8');
+        const artwork = await prisma.artwork.findUnique({
+            where: { id }
+        });
+        return artwork as unknown as Artwork || undefined;
     } catch (error) {
-        console.error("Error saving artworks:", error);
-        throw new Error("Failed to save artworks");
+        console.error(`Failed to fetch artwork ${id}:`, error);
+        return undefined;
     }
 }
 
-export async function getArtworkById(id: string): Promise<Artwork | undefined> {
-    const artworks = await getArtworks();
-    return artworks.find((a) => a.id === id);
+// Deprecated: API routes should use createArtwork/updateArtwork directly
+export async function saveArtworks(artworks: Artwork[]): Promise<void> {
+    console.warn("saveArtworks is deprecated with DB usage. Use specific create/update functions.");
 }
 
-// Seed function removed to avoid dependency on deleted file
+export async function createArtwork(data: Omit<Artwork, 'id' | 'createdAt' | 'updatedAt'>) {
+    return await prisma.artwork.create({
+        data: data as any
+    });
+}
+
+export async function updateArtwork(id: string, data: Partial<Artwork>) {
+    return await prisma.artwork.update({
+        where: { id },
+        data: data as any
+    });
+}
+
+export async function deleteArtwork(id: string) {
+    return await prisma.artwork.delete({
+        where: { id }
+    });
+}
+
+// Site Settings
+export async function getSiteSettings() {
+    try {
+        let settings = await prisma.siteSettings.findUnique({
+            where: { id: 'main' }
+        });
+
+        if (!settings) {
+            settings = await prisma.siteSettings.create({
+                data: { id: 'main' }
+            });
+        }
+
+        return settings;
+    } catch (error) {
+        console.error("Failed to fetch site settings:", error);
+        // Return default fallback if DB fails
+        return {
+            id: 'main',
+            heroImage: '/images/hero_bg_2.jpg',
+            heroHeadline: 'Curated Artistic Expression',
+            heroSubtext: 'Art is not what you see, but what you make others see.',
+            updatedAt: new Date()
+        };
+    }
+}
+
+export async function updateSiteSettings(data: { heroImage?: string; heroHeadline?: string; heroSubtext?: string }) {
+    return await prisma.siteSettings.upsert({
+        where: { id: 'main' },
+        update: data,
+        create: {
+            id: 'main',
+            ...data
+        }
+    });
+}

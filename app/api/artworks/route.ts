@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getArtworks, saveArtworks } from '@/lib/db';
-import { Artwork } from '@/types/artwork';
+import { getArtworks, createArtwork } from '@/lib/db';
 
 export async function GET() {
     const artworks = await getArtworks();
@@ -10,20 +9,10 @@ export async function GET() {
 export async function POST(request: Request) {
     try {
         const body = await request.json();
-        const artworks = await getArtworks();
-
-        const newArtwork: Artwork = {
-            id: crypto.randomUUID(),
-            ...body,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-        };
-
-        artworks.push(newArtwork);
-        await saveArtworks(artworks);
-
+        const newArtwork = await createArtwork(body);
         return NextResponse.json(newArtwork);
-    } catch {
+    } catch (error) {
+        console.error(error);
         return NextResponse.json({ error: 'Failed to create artwork' }, { status: 500 });
     }
 }

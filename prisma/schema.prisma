@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Artwork {
+  id          String   @id @default(uuid())
+  title       String
+  price       Float
+  currency    String   @default("£")
+  medium      String
+  type        String
+  status      String   @default("Available")
+  image       String
+  description String?
+  dimensions  String?
+  materials   String?
+  licensing   String?
+  tags        String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SiteSettings {
+  id           String   @id @default("main")
+  heroImage    String   @default("/images/hero_bg_2.jpg")
+  heroHeadline String   @default("Curated Artistic Expression")
+  heroSubtext  String   @default("Art is not what you see, but what you make others see.")
+  updatedAt    DateTime @updatedAt
+}

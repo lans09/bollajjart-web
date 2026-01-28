@@ -1,11 +1,20 @@
+import Link from "next/link";
+import Image from "next/image";
 import { Container } from "../ui/Container";
 
 export function Footer() {
     return (
         <footer className="border-t border-charcoal/5 py-12 bg-background mt-auto">
             <Container className="flex flex-col md:flex-row items-center justify-between gap-6">
-                <div className="text-center md:text-left">
-                    <h3 className="font-serif text-lg">bollajjartistry</h3>
+                <div className="text-center md:text-left flex flex-col items-center md:items-start gap-2">
+                    <div className="relative h-12 w-48">
+                        <Image
+                            src="/images/logo.jpg"
+                            alt="Bollajj Artistry"
+                            fill
+                            className="object-contain object-center md:object-left"
+                        />
+                    </div>
                     <p className="text-sm text-charcoal/60 mt-1">
                         Curated artistic space.
                     </p>
