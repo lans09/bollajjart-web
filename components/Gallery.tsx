@@ -9,17 +9,30 @@ import { QuickViewModal } from "@/components/QuickViewModal";
 interface GalleryProps {
     initialArtworks: Artwork[];
     whatsappNumber?: string;
+    categories?: string[];
 }
 
-export function Gallery({ initialArtworks, whatsappNumber = "447000000000" }: GalleryProps) {
+export function Gallery({ initialArtworks, whatsappNumber = "447000000000", categories = ["Physical", "Fine Art Print", "Originals"] }: GalleryProps) {
     const [searchQuery, setSearchQuery] = useState("");
-    const [filterType, setFilterType] = useState<"All" | "Physical" | "Digital">("All");
+    const [filterType, setFilterType] = useState<string>("All");
     const [filterStatus, setFilterStatus] = useState<"All" | "Available" | "Sold">("All");
     const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
 
+    const categoryFilters = useMemo(() => {
+        const list = categories && categories.length > 0 ? categories : ["Physical", "Fine Art Print", "Originals"];
+        return ["All", ...list];
+    }, [categories]);
+
     const filteredArtworks = useMemo(() => {
         return initialArtworks.filter((art) => {
-            if (filterType !== "All" && art.type !== filterType) return false;
+            if (filterType !== "All") {
+                const targetType = filterType.toLowerCase();
+                const matchType = art.type?.toLowerCase() === targetType;
+                const matchTag = art.tags?.some((t) => t.toLowerCase() === targetType);
+                const matchMedium = art.medium?.toLowerCase().includes(targetType);
+
+                if (!matchType && !matchTag && !matchMedium) return false;
+            }
             if (filterStatus !== "All" && art.status !== filterStatus) return false;
 
             if (searchQuery.trim() !== "") {
@@ -43,7 +56,7 @@ export function Gallery({ initialArtworks, whatsappNumber = "447000000000" }: Ga
             <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-neutral-200">
                 {/* Clean Filter Tabs */}
                 <div className="flex flex-wrap items-center justify-center gap-6 text-[11px] font-sans uppercase tracking-[0.2em]">
-                    {(["All", "Physical", "Digital"] as const).map((type) => (
+                    {categoryFilters.map((type) => (
                         <button
                             key={type}
                             onClick={() => setFilterType(type)}

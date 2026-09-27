@@ -92,7 +92,10 @@ export async function getSiteSettings() {
 
         if (!settings) {
             settings = await prisma.siteSettings.create({
-                data: { id: 'main' }
+                data: {
+                    id: 'main',
+                    categories: ['Physical', 'Fine Art Print', 'Originals']
+                }
             });
         }
 
@@ -107,6 +110,7 @@ export async function getSiteSettings() {
             heroSubtext: 'Art is not what you see, but what you make others see.',
             whatsappNumber: '447000000000',
             contactEmail: 'contact@bollajjartistry.com',
+            categories: ['Physical', 'Fine Art Print', 'Originals'],
             updatedAt: new Date()
         };
     }
@@ -118,6 +122,7 @@ export async function updateSiteSettings(data: {
     heroSubtext?: string;
     whatsappNumber?: string;
     contactEmail?: string;
+    categories?: string[];
 }) {
     return await prisma.siteSettings.upsert({
         where: { id: 'main' },

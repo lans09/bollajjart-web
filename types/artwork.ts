@@ -4,13 +4,13 @@ export interface Artwork {
     price: number;
     currency: string;
     medium: string;
-    type: "Physical" | "Digital";
+    type: string;
     status: "Available" | "Sold" | "Reserved";
     image: string;
     description?: string;
-    dimensions?: string; // Physical only
-    materials?: string; // Physical only
-    licensing?: string; // Digital only
+    dimensions?: string;
+    materials?: string;
+    licensing?: string;
     tags: string[];
     isFeatured?: boolean;
 }

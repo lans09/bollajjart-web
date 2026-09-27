@@ -18,7 +18,7 @@ export function Header() {
                             src="/images/logo.jpg"
                             alt="Bollajj Artistry"
                             fill
-                            className="object-contain object-left"
+                            className="object-contain object-left mix-blend-screen"
                             priority
                         />
                     </Link>

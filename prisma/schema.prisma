@@ -32,5 +32,6 @@ model SiteSettings {
   heroSubtext    String   @default("Art is not what you see, but what you make others see.")
   whatsappNumber String   @default("447000000000")
   contactEmail   String   @default("contact@bollajjartistry.com")
+  categories     String[] @default(["Physical", "Fine Art Print", "Originals"])
   updatedAt      DateTime @updatedAt
 }

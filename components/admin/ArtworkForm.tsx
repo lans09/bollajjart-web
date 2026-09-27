@@ -8,18 +8,26 @@ import { ImageUploader } from "./ImageUploader";
 
 interface ArtworkFormProps {
     initialData?: Artwork;
+    availableCategories?: string[];
 }
 
-export function ArtworkForm({ initialData }: ArtworkFormProps) {
+export function ArtworkForm({ initialData, availableCategories }: ArtworkFormProps) {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
+
+    const categories = availableCategories && availableCategories.length > 0
+        ? availableCategories
+        : ["Physical", "Fine Art Print", "Originals"];
+
+    const initialType = initialData?.type === "Digital" ? "Fine Art Print" : (initialData?.type || categories[0]);
+
     const [formData, setFormData] = useState<Partial<Artwork>>(
-        initialData || {
+        initialData ? { ...initialData, type: initialType } : {
             title: "",
             price: 0,
             currency: "£",
             medium: "",
-            type: "Physical",
+            type: categories[0] || "Physical",
             status: "Available",
             image: "",
             tags: [],
@@ -53,7 +61,7 @@ export function ArtworkForm({ initialData }: ArtworkFormProps) {
                 price: typeof formData.price === "number" && !isNaN(formData.price) ? formData.price : 0,
                 currency: formData.currency || "£",
                 medium: formData.medium?.trim() || "Mixed Media",
-                type: formData.type || "Physical",
+                type: formData.type || categories[0] || "Physical",
                 status: formData.status || "Available",
                 image: formData.image || "",
                 tags: Array.isArray(formData.tags) ? formData.tags.filter(t => t && t.trim().length > 0) : [],
@@ -148,15 +156,21 @@ export function ArtworkForm({ initialData }: ArtworkFormProps) {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Type</label>
+                            <label className="text-sm font-medium">Category / Filter</label>
                             <select
                                 name="type"
                                 value={formData.type}
                                 onChange={handleChange}
                                 className="w-full h-10 px-3 border border-charcoal/20 bg-transparent"
                             >
-                                <option value="Physical">Physical</option>
-                                <option value="Digital">Digital</option>
+                                {categories.map((cat) => (
+                                    <option key={cat} value={cat}>
+                                        {cat}
+                                    </option>
+                                ))}
+                                {!categories.includes(formData.type || "") && formData.type && (
+                                    <option value={formData.type}>{formData.type}</option>
+                                )}
                             </select>
                         </div>
 

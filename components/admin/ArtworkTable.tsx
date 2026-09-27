@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
 import { Artwork } from "@/types/artwork";
 
 export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }) {
     const router = useRouter();
+    const [artworks, setArtworks] = useState<Artwork[]>(initialArtworks);
     const [deleting, setDeleting] = useState<string | null>(null);
+
+    useEffect(() => {
+        setArtworks(initialArtworks);
+    }, [initialArtworks]);
 
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure you want to delete this artwork?")) return;
@@ -17,11 +20,24 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
         setDeleting(id);
         try {
             const res = await fetch(`/api/artworks/${id}`, { method: "DELETE" });
-            if (!res.ok) throw new Error("Failed to delete");
 
+            if (res.status === 401) {
+                alert("Your session has expired. Please log in again.");
+                router.push("/admin/login");
+                return;
+            }
+
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data.error || "Failed to delete artwork");
+            }
+
+            // Immediately reflect removal in UI
+            setArtworks((prev) => prev.filter((art) => art.id !== id));
             router.refresh();
-        } catch {
-            alert("Error deleting artwork");
+        } catch (error: any) {
+            console.error("Delete error:", error);
+            alert(error?.message || "Error deleting artwork");
         } finally {
             setDeleting(null);
         }
@@ -43,7 +59,7 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-neutral-200">
-                        {initialArtworks.map((art) => (
+                        {artworks.map((art) => (
                             <tr key={art.id} className="hover:bg-neutral-50/50 transition-colors">
                                 <td className="p-4 font-medium font-serif text-base text-neutral-900 flex items-center gap-2">
                                     {art.title}
@@ -85,7 +101,7 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
 
             {/* Mobile Card List View (Visible on mobile screens) */}
             <div className="md:hidden space-y-3">
-                {initialArtworks.map((art) => (
+                {artworks.map((art) => (
                     <div key={art.id} className="bg-white border border-neutral-200 p-4 rounded-sm shadow-xs space-y-3">
                         <div className="flex justify-between items-start gap-3">
                             <div>
@@ -132,7 +148,7 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
                 ))}
             </div>
 
-            {initialArtworks.length === 0 && (
+            {artworks.length === 0 && (
                 <div className="p-12 text-center bg-white border border-neutral-200 text-neutral-400 font-sans text-xs uppercase tracking-widest">
                     No artworks found in your database. Click "+ Add New Artwork" above.
                 </div>
