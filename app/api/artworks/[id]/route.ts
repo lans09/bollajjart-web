@@ -26,7 +26,8 @@ export async function DELETE(request: Request, props: { params: Params }) {
     try {
         await deleteArtwork(params.id);
         return NextResponse.json({ success: true });
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to delete artwork' }, { status: 500 });
+    } catch (error: any) {
+        console.error(`Failed to delete artwork ${params.id}:`, error);
+        return NextResponse.json({ error: error?.message || 'Failed to delete artwork' }, { status: 500 });
     }
 }

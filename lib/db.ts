@@ -73,9 +73,14 @@ export async function updateArtwork(id: string, data: Partial<Artwork>) {
 }
 
 export async function deleteArtwork(id: string) {
-    return await prisma.artwork.delete({
-        where: { id }
-    });
+    try {
+        return await prisma.artwork.deleteMany({
+            where: { id }
+        });
+    } catch (error) {
+        console.error(`Error deleting artwork ${id}:`, error);
+        throw error;
+    }
 }
 
 // Site Settings
