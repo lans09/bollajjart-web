@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Artwork } from "@/types/artwork";
+import { ImageUploader } from "./ImageUploader";
 
 interface ArtworkFormProps {
     initialData?: Artwork;
@@ -173,37 +174,11 @@ export function ArtworkForm({ initialData }: ArtworkFormProps) {
                 </div>
 
                 <div className="space-y-4">
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium">Image URL</label>
-                        <input
-                            name="image"
-                            value={formData.image}
-                            onChange={handleChange}
-                            className="w-full h-10 px-3 border border-charcoal/20"
-                            placeholder="/images/example.jpg or https://..."
-                            required
-                        />
-                        <p className="text-xs text-charcoal/50">
-                            For this prototype, please manually place images in `public/images` and reference them here, or use an external URL.
-                        </p>
-                    </div>
-
-                    <div className="mt-4 border border-dashed border-charcoal/20 bg-gray-50 aspect-square flex items-center justify-center relative overflow-hidden">
-                        {formData.image ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                                src={formData.image}
-                                alt="Preview"
-                                className="w-full h-full object-contain"
-                                onError={(e) => {
-                                    (e.target as HTMLImageElement).src = ""
-                                    // Could handle error state visually
-                                }}
-                            />
-                        ) : (
-                            <span className="text-charcoal/30">Image Preview</span>
-                        )}
-                    </div>
+                    <ImageUploader
+                        label="Artwork Image"
+                        value={formData.image || ""}
+                        onChange={(url) => setFormData((prev) => ({ ...prev, image: url }))}
+                    />
                 </div>
             </div>
 

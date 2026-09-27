@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Artwork } from "@/types/artwork";
@@ -27,55 +28,101 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
     };
 
     return (
-        <div className="bg-white border border-charcoal/10 rounded-sm overflow-hidden shadow-sm">
-            <table className="w-full text-left text-sm">
-                <thead className="bg-gray-50 border-b border-charcoal/10 text-charcoal/60 uppercase tracking-wider text-xs font-medium">
-                    <tr>
-                        <th className="p-4">Artwork</th>
-                        <th className="p-4">Type</th>
-                        <th className="p-4">Status</th>
-                        <th className="p-4">Price</th>
-                        <th className="p-4 text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-charcoal/5">
-                    {initialArtworks.map((art) => (
-                        <tr key={art.id} className="hover:bg-gray-50/50">
-                            <td className="p-4 font-medium">{art.title}</td>
-                            <td className="p-4 text-charcoal/60">{art.type}</td>
-                            <td className="p-4">
-                                <span className={`px-2 py-1 rounded-full text-xs border ${art.status === 'Available' ? 'bg-green-50 text-green-700 border-green-200' :
-                                    art.status === 'Sold' ? 'bg-gray-100 text-gray-500 border-gray-200' : 'bg-yellow-50 text-yellow-700 border-yellow-200'
+        <div className="space-y-4">
+            {/* Desktop Table View (Hidden on mobile) */}
+            <div className="hidden md:block bg-white border border-neutral-200 rounded-sm overflow-x-auto shadow-xs">
+                <table className="w-full text-left text-sm">
+                    <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase tracking-wider text-[11px] font-medium font-sans">
+                        <tr>
+                            <th className="p-4">Artwork</th>
+                            <th className="p-4">Type</th>
+                            <th className="p-4">Medium</th>
+                            <th className="p-4">Status</th>
+                            <th className="p-4">Price</th>
+                            <th className="p-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-neutral-200">
+                        {initialArtworks.map((art) => (
+                            <tr key={art.id} className="hover:bg-neutral-50/50 transition-colors">
+                                <td className="p-4 font-medium font-serif text-base text-neutral-900">{art.title}</td>
+                                <td className="p-4 text-neutral-600 text-xs font-sans uppercase tracking-widest">{art.type}</td>
+                                <td className="p-4 text-neutral-600 text-xs font-sans">{art.medium}</td>
+                                <td className="p-4">
+                                    <span className={`px-2.5 py-1 text-[10px] font-sans uppercase tracking-widest font-semibold rounded-sm border ${
+                                        art.status === 'Available' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' :
+                                        art.status === 'Sold' ? 'bg-neutral-100 text-neutral-500 border-neutral-200' : 'bg-amber-50 text-amber-800 border-amber-200'
                                     }`}>
-                                    {art.status}
-                                </span>
-                            </td>
-                            <td className="p-4 font-mono">{art.price > 0 ? art.currency + art.price : 'Inquire'}</td>
-                            <td className="p-4 text-right space-x-2">
-                                <Link href={`/admin/artwork/${art.id}`} className="text-charcoal/60 hover:text-accent underline underline-offset-2">
+                                        {art.status}
+                                    </span>
+                                </td>
+                                <td className="p-4 font-serif text-base font-semibold">{art.price > 0 ? art.currency + art.price.toLocaleString() : 'Inquire'}</td>
+                                <td className="p-4 text-right space-x-3">
+                                    <Link href={`/admin/artwork/${art.id}`} className="text-xs uppercase tracking-wider font-semibold text-neutral-700 hover:text-neutral-900 underline underline-offset-4">
+                                        Edit
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleDelete(art.id)}
+                                        disabled={deleting === art.id}
+                                        className="text-xs uppercase tracking-wider font-semibold text-red-600 hover:text-red-800 disabled:opacity-50"
+                                    >
+                                        {deleting === art.id ? "Deleting..." : "Delete"}
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            {/* Mobile Card List View (Visible on mobile screens) */}
+            <div className="md:hidden space-y-3">
+                {initialArtworks.map((art) => (
+                    <div key={art.id} className="bg-white border border-neutral-200 p-4 rounded-sm shadow-xs space-y-3">
+                        <div className="flex justify-between items-start gap-3">
+                            <div>
+                                <h3 className="font-serif text-lg font-bold text-neutral-900">{art.title}</h3>
+                                <p className="text-xs text-neutral-500 font-sans">{art.medium} • {art.type}</p>
+                            </div>
+                            <span className={`px-2 py-0.5 text-[9px] font-sans uppercase tracking-widest font-semibold rounded-sm border ${
+                                art.status === 'Available' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' :
+                                art.status === 'Sold' ? 'bg-neutral-100 text-neutral-500 border-neutral-200' : 'bg-amber-50 text-amber-800 border-amber-200'
+                            }`}>
+                                {art.status}
+                            </span>
+                        </div>
+
+                        <div className="flex justify-between items-center pt-2 border-t border-neutral-100">
+                            <span className="font-serif font-bold text-neutral-900 text-base">
+                                {art.price > 0 ? art.currency + art.price.toLocaleString() : 'Inquire'}
+                            </span>
+                            <div className="flex gap-3">
+                                <Link
+                                    href={`/admin/artwork/${art.id}`}
+                                    className="px-3 py-1.5 bg-neutral-100 text-neutral-800 text-xs font-sans uppercase tracking-wider font-semibold rounded-sm hover:bg-neutral-200 transition-colors"
+                                >
                                     Edit
                                 </Link>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
+                                <button
+                                    type="button"
                                     onClick={() => handleDelete(art.id)}
                                     disabled={deleting === art.id}
-                                    className="text-red-500 hover:bg-red-50 h-8 px-2"
+                                    className="px-3 py-1.5 bg-red-50 text-red-700 border border-red-200 text-xs font-sans uppercase tracking-wider font-semibold rounded-sm hover:bg-red-100 transition-colors disabled:opacity-50"
                                 >
                                     {deleting === art.id ? "..." : "Delete"}
-                                </Button>
-                            </td>
-                        </tr>
-                    ))}
-                    {initialArtworks.length === 0 && (
-                        <tr>
-                            <td colSpan={5} className="p-8 text-center text-charcoal/40">
-                                No artworks found. Start by adding one.
-                            </td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {initialArtworks.length === 0 && (
+                <div className="p-12 text-center bg-white border border-neutral-200 text-neutral-400 font-sans text-xs uppercase tracking-widest">
+                    No artworks found in your database. Click "+ Add New Artwork" above.
+                </div>
+            )}
         </div>
     );
 }

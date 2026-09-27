@@ -7,14 +7,20 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
-  --color-cream: #F9F8F4;
-  --color-charcoal: #333333;
+  --color-gold: #D4AF37;
+  --color-cream: #FDFBF7;
+  --color-charcoal: #1E1E1E;
 }
 
 :root {
-  --background: #F9F8F4;
-  --foreground: #333333;
+  --background: #FDFBF7;
+  --foreground: #1A1A1A;
   --accent: #C07858;
+  --gold: #D4AF37;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -28,17 +34,54 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-serif);
   font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
-/* Custom Utilities for "Quiet" Aesthetic */
-.quiet-fade {
-  transition: opacity 0.4s ease-in-out;
+/* Glassmorphism & Gold Accent Utilities */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.glass-panel-dark {
+  background: rgba(18, 18, 18, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA771C 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.bg-gold-gradient {
+  background: linear-gradient(135deg, #D4AF37 0%, #AA771C 100%);
 }
 
 .hover-lift {
-  transition: transform 0.3s ease-out;
-}
-.hover-lift:hover {
-  transform: translateY(-2px);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F0EC;
+}
+::-webkit-scrollbar-thumb {
+  background: #C4C2BB;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A09E95;
+}

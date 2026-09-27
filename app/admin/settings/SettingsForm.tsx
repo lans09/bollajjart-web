@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
+import { ImageUploader } from "@/components/admin/ImageUploader";
 
 interface SettingsFormProps {
     initialSettings: any;
@@ -15,7 +16,9 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
     const [formData, setFormData] = useState({
         heroImage: initialSettings?.heroImage || "/images/hero_bg_2.jpg",
         heroHeadline: initialSettings?.heroHeadline || "Curated Artistic Expression",
-        heroSubtext: initialSettings?.heroSubtext || "Art is not what you see, but what you make others see."
+        heroSubtext: initialSettings?.heroSubtext || "Art is not what you see, but what you make others see.",
+        whatsappNumber: initialSettings?.whatsappNumber || "447000000000",
+        contactEmail: initialSettings?.contactEmail || "contact@bollajjartistry.com"
     });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -48,16 +51,11 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
-                <label className="text-sm font-medium">Hero Image URL</label>
-                <input
-                    name="heroImage"
-                    value={formData.heroImage}
-                    onChange={handleChange}
-                    className="w-full h-10 px-3 border border-charcoal/20"
-                    placeholder="/images/hero_bg_2.jpg"
-                />
-            </div>
+            <ImageUploader
+                label="Homepage Hero Background Image"
+                value={formData.heroImage}
+                onChange={(url) => setFormData((prev) => ({ ...prev, heroImage: url }))}
+            />
 
             <div className="space-y-2">
                 <label className="text-sm font-medium">Hero Headline</label>
@@ -79,8 +77,36 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                 />
             </div>
 
+            <div className="border-t border-charcoal/10 pt-6 space-y-6">
+                <h3 className="font-medium text-base">Studio Contact Information</h3>
+
+                <div className="space-y-2">
+                    <label className="text-sm font-medium">Studio WhatsApp Number (International format without +)</label>
+                    <input
+                        name="whatsappNumber"
+                        value={formData.whatsappNumber}
+                        onChange={handleChange}
+                        className="w-full h-10 px-3 border border-charcoal/20"
+                        placeholder="447000000000"
+                    />
+                    <p className="text-xs text-charcoal/50">Used for direct buyer WhatsApp inquiry links on artwork pages.</p>
+                </div>
+
+                <div className="space-y-2">
+                    <label className="text-sm font-medium">Contact Email</label>
+                    <input
+                        type="email"
+                        name="contactEmail"
+                        value={formData.contactEmail}
+                        onChange={handleChange}
+                        className="w-full h-10 px-3 border border-charcoal/20"
+                        placeholder="contact@bollajjartistry.com"
+                    />
+                </div>
+            </div>
+
             <Button type="submit" disabled={loading}>
-                {loading ? "Saving..." : "Update Hero Section"}
+                {loading ? "Saving..." : "Save Settings"}
             </Button>
         </form>
     );

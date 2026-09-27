@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getArtworks, createArtwork } from '@/lib/db';
+import { isAuthenticated } from '@/lib/auth';
 
 export async function GET() {
     const artworks = await getArtworks();
@@ -7,6 +8,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+    if (!(await isAuthenticated())) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const body = await request.json();
         const newArtwork = await createArtwork(body);

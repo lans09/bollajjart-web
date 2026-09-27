@@ -25,9 +25,11 @@ model Artwork {
 }
 
 model SiteSettings {
-  id           String   @id @default("main")
-  heroImage    String   @default("/images/hero_bg_2.jpg")
-  heroHeadline String   @default("Curated Artistic Expression")
-  heroSubtext  String   @default("Art is not what you see, but what you make others see.")
-  updatedAt    DateTime @updatedAt
+  id             String   @id @default("main")
+  heroImage      String   @default("/images/hero_bg_2.jpg")
+  heroHeadline   String   @default("Curated Artistic Expression")
+  heroSubtext    String   @default("Art is not what you see, but what you make others see.")
+  whatsappNumber String   @default("447000000000")
+  contactEmail   String   @default("contact@bollajjartistry.com")
+  updatedAt      DateTime @updatedAt
 }

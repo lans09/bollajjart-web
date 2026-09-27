@@ -88,12 +88,20 @@ export async function getSiteSettings() {
             heroImage: '/images/hero_bg_2.jpg',
             heroHeadline: 'Curated Artistic Expression',
             heroSubtext: 'Art is not what you see, but what you make others see.',
+            whatsappNumber: '447000000000',
+            contactEmail: 'contact@bollajjartistry.com',
             updatedAt: new Date()
         };
     }
 }
 
-export async function updateSiteSettings(data: { heroImage?: string; heroHeadline?: string; heroSubtext?: string }) {
+export async function updateSiteSettings(data: {
+    heroImage?: string;
+    heroHeadline?: string;
+    heroSubtext?: string;
+    whatsappNumber?: string;
+    contactEmail?: string;
+}) {
     return await prisma.siteSettings.upsert({
         where: { id: 'main' },
         update: data,

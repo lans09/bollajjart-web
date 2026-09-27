@@ -4,65 +4,130 @@ import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Artwork } from "@/types/artwork";
 import { ArtworkCard } from "@/components/ui/ArtworkCard";
-import { Button } from "@/components/ui/Button";
+import { QuickViewModal } from "@/components/QuickViewModal";
 
 interface GalleryProps {
     initialArtworks: Artwork[];
+    whatsappNumber?: string;
 }
 
-export function Gallery({ initialArtworks }: GalleryProps) {
+export function Gallery({ initialArtworks, whatsappNumber = "447000000000" }: GalleryProps) {
+    const [searchQuery, setSearchQuery] = useState("");
     const [filterType, setFilterType] = useState<"All" | "Physical" | "Digital">("All");
+    const [filterStatus, setFilterStatus] = useState<"All" | "Available" | "Sold">("All");
+    const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
 
     const filteredArtworks = useMemo(() => {
         return initialArtworks.filter((art) => {
             if (filterType !== "All" && art.type !== filterType) return false;
+            if (filterStatus !== "All" && art.status !== filterStatus) return false;
+
+            if (searchQuery.trim() !== "") {
+                const query = searchQuery.toLowerCase();
+                const matchesTitle = art.title.toLowerCase().includes(query);
+                const matchesMedium = art.medium.toLowerCase().includes(query);
+                const matchesTags = art.tags?.some((t) => t.toLowerCase().includes(query));
+
+                if (!matchesTitle && !matchesMedium && !matchesTags) {
+                    return false;
+                }
+            }
+
             return true;
         });
-    }, [initialArtworks, filterType]);
+    }, [initialArtworks, filterType, filterStatus, searchQuery]);
 
     return (
         <div className="space-y-12">
-            {/* Filter Controls */}
-            <div className="flex justify-center gap-4">
-                {["All", "Physical", "Digital"].map((type) => (
-                    <Button
-                        key={type}
-                        variant={filterType === type ? "primary" : "ghost"}
-                        size="sm"
-                        onClick={() => setFilterType(type as any)}
-                        className="capitalize relative"
-                    >
-                        {type}
-                        {filterType === type && (
-                            <motion.div
-                                layoutId="activeFilter"
-                                className="absolute inset-0 bg-charcoal/5 rounded-sm -z-10"
-                                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                            />
-                        )}
-                    </Button>
-                ))}
+            {/* Minimalist Editorial Filter Bar */}
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-neutral-200">
+                {/* Clean Filter Tabs */}
+                <div className="flex flex-wrap items-center justify-center gap-6 text-[11px] font-sans uppercase tracking-[0.2em]">
+                    {(["All", "Physical", "Digital"] as const).map((type) => (
+                        <button
+                            key={type}
+                            onClick={() => setFilterType(type)}
+                            className={`pb-1 transition-all font-medium ${
+                                filterType === type
+                                    ? "text-neutral-900 border-b-2 border-neutral-900 font-semibold"
+                                    : "text-neutral-400 hover:text-neutral-700 border-b-2 border-transparent"
+                            }`}
+                        >
+                            {type === "All" ? "All Works" : type}
+                        </button>
+                    ))}
+                    <span className="text-neutral-300">|</span>
+                    {(["All", "Available", "Sold"] as const).map((status) => (
+                        <button
+                            key={status}
+                            onClick={() => setFilterStatus(status)}
+                            className={`pb-1 transition-all font-medium ${
+                                filterStatus === status
+                                    ? "text-neutral-900 border-b-2 border-neutral-900 font-semibold"
+                                    : "text-neutral-400 hover:text-neutral-700 border-b-2 border-transparent"
+                            }`}
+                        >
+                            {status === "All" ? "All Status" : status}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Minimalist Underlined Search Bar */}
+                <div className="relative w-full md:w-72">
+                    <input
+                        type="text"
+                        placeholder="SEARCH PORTFOLIO..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full pb-1 text-[11px] font-sans tracking-[0.15em] uppercase bg-transparent border-b border-neutral-300 focus:outline-none focus:border-neutral-900 transition-colors text-neutral-900 placeholder:text-neutral-400"
+                    />
+                    {searchQuery && (
+                        <button
+                            onClick={() => setSearchQuery("")}
+                            className="absolute right-0 top-0 text-[10px] text-neutral-400 hover:text-neutral-900 uppercase tracking-widest font-sans"
+                        >
+                            CLEAR
+                        </button>
+                    )}
+                </div>
             </div>
 
-            {/* Masonry Grid */}
+            {/* Results Count & Reset */}
+            <div className="flex justify-between items-center text-[11px] font-sans uppercase tracking-[0.15em] text-neutral-400">
+                <span>{filteredArtworks.length} {filteredArtworks.length === 1 ? 'ARTWORK' : 'ARTWORKS'} DISPLAYED</span>
+                {(searchQuery || filterType !== "All" || filterStatus !== "All") && (
+                    <button
+                        onClick={() => {
+                            setSearchQuery("");
+                            setFilterType("All");
+                            setFilterStatus("All");
+                        }}
+                        className="text-neutral-900 hover:underline font-medium"
+                    >
+                        RESET FILTERS
+                    </button>
+                )}
+            </div>
+
+            {/* Grid Layout */}
             <motion.div
                 layout
-                className="columns-1 md:columns-2 lg:columns-3 gap-8 md:gap-12 space-y-8 md:space-y-12"
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12"
             >
                 <AnimatePresence mode="popLayout">
                     {filteredArtworks.map((artwork, index) => (
                         <motion.div
                             key={artwork.id}
                             layout
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.9 }}
-                            transition={{ duration: 0.3 }}
-                            className="break-inside-avoid mb-8 md:mb-12"
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 15 }}
+                            transition={{ duration: 0.4 }}
                         >
                             <ArtworkCard
                                 artwork={artwork}
                                 priority={index < 3}
+                                onQuickView={(art) => setSelectedArtwork(art)}
                             />
                         </motion.div>
                     ))}
@@ -70,10 +135,28 @@ export function Gallery({ initialArtworks }: GalleryProps) {
             </motion.div>
 
             {filteredArtworks.length === 0 && (
-                <div className="text-center py-20 text-charcoal/40">
-                    No artworks found matching your criteria.
+                <div className="text-center py-24 border border-neutral-200 bg-[#F5F4F0] p-8 space-y-4">
+                    <p className="text-neutral-800 font-serif text-2xl font-normal">No artworks found in this selection.</p>
+                    <p className="text-[11px] font-sans tracking-[0.15em] text-neutral-400 uppercase">Adjust your search query or filter parameters.</p>
+                    <button
+                        onClick={() => {
+                            setSearchQuery("");
+                            setFilterType("All");
+                            setFilterStatus("All");
+                        }}
+                        className="px-6 py-2.5 border border-neutral-900 text-neutral-900 text-[10px] font-sans uppercase tracking-[0.2em] hover:bg-neutral-900 hover:text-white transition-all font-medium"
+                    >
+                        RESET ALL FILTERS
+                    </button>
                 </div>
             )}
+
+            {/* Quick View Modal */}
+            <QuickViewModal
+                artwork={selectedArtwork}
+                whatsappNumber={whatsappNumber}
+                onClose={() => setSelectedArtwork(null)}
+            />
         </div>
     );
 }

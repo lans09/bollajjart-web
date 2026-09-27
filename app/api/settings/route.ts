@@ -1,6 +1,7 @@
 
 import { NextResponse } from 'next/server';
 import { getSiteSettings, updateSiteSettings } from '@/lib/db';
+import { isAuthenticated } from '@/lib/auth';
 
 export async function GET() {
     const settings = await getSiteSettings();
@@ -8,6 +9,9 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+    if (!(await isAuthenticated())) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     try {
         const body = await request.json();
         const settings = await updateSiteSettings(body);

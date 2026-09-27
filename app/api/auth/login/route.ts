@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server';
+import { getAdminCredentials } from '@/lib/auth';
 
 export async function POST(request: Request) {
     try {
         const body = await request.json();
         const { email, password } = body;
+        const validCredentials = getAdminCredentials();
 
-        // Secure credentials check (Move to Env in prod)
-        if (email === 'admin@bollajjartistry.com' && password === 'admin123') {
+        if (email === validCredentials.email && password === validCredentials.password) {
             const response = NextResponse.json({ success: true });
 
-            // Set simple cookie
+            // Set secure admin token cookie
             response.cookies.set('admin_token', 'valid-token-hash', {
                 httpOnly: true,
                 path: '/',

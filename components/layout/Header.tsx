@@ -1,14 +1,19 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Container } from "../ui/Container";
-import { Button } from "../ui/Button";
 
 export function Header() {
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
     return (
-        <header className="sticky top-0 z-50 w-full border-b border-charcoal/5 bg-black backdrop-blur-sm transition-all">
+        <header className="sticky top-0 z-50 w-full border-b border-neutral-800 bg-[#111111]/95 backdrop-blur-md transition-all text-white">
             <Container className="flex h-20 items-center justify-between">
+                {/* Logo */}
                 <div className="flex items-center gap-2">
-                    <Link href="/" className="relative h-12 w-48 hover:opacity-80 transition-opacity">
+                    <Link href="/" className="relative h-12 w-44 sm:w-48 hover:opacity-80 transition-opacity">
                         <Image
                             src="/images/logo.jpg"
                             alt="Bollajj Artistry"
@@ -19,18 +24,51 @@ export function Header() {
                     </Link>
                 </div>
 
-                <nav className="flex items-center gap-6">
-                    <Link href="/" className="hidden md:block text-sm font-medium text-white hover:text-accent transition-colors">
-                        Gallery
+                {/* Desktop Navigation */}
+                <nav className="hidden md:flex items-center gap-8 text-[11px] font-sans uppercase tracking-[0.2em]">
+                    <Link href="/#gallery" className="text-neutral-300 hover:text-white transition-colors font-medium">
+                        Collection
                     </Link>
-                    <Link href="/about" className="hidden md:block text-sm font-medium text-white hover:text-accent transition-colors">
-                        About
+                    <Link href="/admin/dashboard" className="border border-neutral-700 hover:border-white px-4 py-2 text-white transition-all font-medium">
+                        Studio Admin
                     </Link>
-                    <Button variant="ghost" size="sm" className="md:hidden text-white/70 hover:text-white">
-                        Menu
-                    </Button>
                 </nav>
+
+                {/* Mobile Menu Toggle Button */}
+                <button
+                    onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                    className="md:hidden p-2 text-neutral-300 hover:text-white focus:outline-none"
+                    aria-label="Toggle mobile menu"
+                >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        {mobileMenuOpen ? (
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        ) : (
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                        )}
+                    </svg>
+                </button>
             </Container>
+
+            {/* Mobile Navigation Drawer Overlay */}
+            {mobileMenuOpen && (
+                <div className="md:hidden bg-[#111111] border-b border-neutral-800 px-6 py-6 space-y-4 animate-in slide-in-from-top duration-200">
+                    <Link
+                        href="/#gallery"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="block py-2 text-xs font-sans uppercase tracking-[0.2em] text-neutral-300 hover:text-white border-b border-neutral-800"
+                    >
+                        Collection
+                    </Link>
+                    <Link
+                        href="/admin/dashboard"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="block w-full py-3 text-center border border-white text-white text-xs font-sans uppercase tracking-[0.25em] font-medium"
+                    >
+                        Studio Admin
+                    </Link>
+                </div>
+            )}
         </header>
     );
 }
