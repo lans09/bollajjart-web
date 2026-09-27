@@ -15,7 +15,8 @@ export async function POST(request: Request) {
                 httpOnly: true,
                 path: '/',
                 maxAge: 60 * 60 * 24 * 7, // 1 week
-                sameSite: 'strict',
+                sameSite: 'lax',
+                secure: process.env.NODE_ENV === 'production',
             });
 
             return response;

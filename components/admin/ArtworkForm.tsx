@@ -47,6 +47,19 @@ export function ArtworkForm({ initialData }: ArtworkFormProps) {
         setLoading(true);
 
         try {
+            const sanitizedData = {
+                ...formData,
+                title: formData.title?.trim() || "Untitled",
+                price: typeof formData.price === "number" && !isNaN(formData.price) ? formData.price : 0,
+                currency: formData.currency || "£",
+                medium: formData.medium?.trim() || "Mixed Media",
+                type: formData.type || "Physical",
+                status: formData.status || "Available",
+                image: formData.image || "",
+                tags: Array.isArray(formData.tags) ? formData.tags.filter(t => t && t.trim().length > 0) : [],
+                isFeatured: !!formData.isFeatured,
+            };
+
             const url = initialData
                 ? `/api/artworks/${initialData.id}`
                 : "/api/artworks";
@@ -56,16 +69,25 @@ export function ArtworkForm({ initialData }: ArtworkFormProps) {
             const res = await fetch(url, {
                 method,
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData),
+                body: JSON.stringify(sanitizedData),
             });
 
-            if (!res.ok) throw new Error("Failed to save");
+            const data = await res.json();
+
+            if (!res.ok) {
+                if (res.status === 401) {
+                    alert("Your admin session expired. Please log in again.");
+                    router.push("/admin/login");
+                    return;
+                }
+                throw new Error(data.error || "Failed to save artwork.");
+            }
 
             router.push("/admin/dashboard");
             router.refresh();
-        } catch (error) {
-            console.error(error);
-            alert("Something went wrong");
+        } catch (error: any) {
+            console.error("Save error:", error);
+            alert(error.message || "Failed to save artwork. Please check all fields.");
         } finally {
             setLoading(false);
         }

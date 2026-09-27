@@ -8,7 +8,7 @@ export async function POST() {
         httpOnly: true,
         path: '/',
         maxAge: 0, // Immediately expire
-        sameSite: 'strict',
+        sameSite: 'lax',
     });
 
     return response;
