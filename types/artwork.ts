@@ -12,4 +12,5 @@ export interface Artwork {
     materials?: string; // Physical only
     licensing?: string; // Digital only
     tags: string[];
+    isFeatured?: boolean;
 }

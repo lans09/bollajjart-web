@@ -45,7 +45,14 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
                     <tbody className="divide-y divide-neutral-200">
                         {initialArtworks.map((art) => (
                             <tr key={art.id} className="hover:bg-neutral-50/50 transition-colors">
-                                <td className="p-4 font-medium font-serif text-base text-neutral-900">{art.title}</td>
+                                <td className="p-4 font-medium font-serif text-base text-neutral-900 flex items-center gap-2">
+                                    {art.title}
+                                    {art.isFeatured && (
+                                        <span className="px-2 py-0.5 text-[9px] font-sans uppercase tracking-widest font-bold bg-neutral-900 text-white rounded-xs">
+                                            FEATURED
+                                        </span>
+                                    )}
+                                </td>
                                 <td className="p-4 text-neutral-600 text-xs font-sans uppercase tracking-widest">{art.type}</td>
                                 <td className="p-4 text-neutral-600 text-xs font-sans">{art.medium}</td>
                                 <td className="p-4">
@@ -82,7 +89,14 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
                     <div key={art.id} className="bg-white border border-neutral-200 p-4 rounded-sm shadow-xs space-y-3">
                         <div className="flex justify-between items-start gap-3">
                             <div>
-                                <h3 className="font-serif text-lg font-bold text-neutral-900">{art.title}</h3>
+                                <h3 className="font-serif text-lg font-bold text-neutral-900 flex items-center gap-2">
+                                    {art.title}
+                                    {art.isFeatured && (
+                                        <span className="px-1.5 py-0.5 text-[8px] font-sans uppercase tracking-widest font-bold bg-neutral-900 text-white rounded-xs">
+                                            FEATURED
+                                        </span>
+                                    )}
+                                </h3>
                                 <p className="text-xs text-neutral-500 font-sans">{art.medium} • {art.type}</p>
                             </div>
                             <span className={`px-2 py-0.5 text-[9px] font-sans uppercase tracking-widest font-semibold rounded-sm border ${

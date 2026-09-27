@@ -48,12 +48,24 @@ export async function saveArtworks(artworks: Artwork[]): Promise<void> {
 }
 
 export async function createArtwork(data: Omit<Artwork, 'id' | 'createdAt' | 'updatedAt'>) {
+    if (data.isFeatured) {
+        await prisma.artwork.updateMany({
+            where: { isFeatured: true },
+            data: { isFeatured: false },
+        });
+    }
     return await prisma.artwork.create({
         data: data as any
     });
 }
 
 export async function updateArtwork(id: string, data: Partial<Artwork>) {
+    if (data.isFeatured) {
+        await prisma.artwork.updateMany({
+            where: { isFeatured: true, NOT: { id } },
+            data: { isFeatured: false },
+        });
+    }
     return await prisma.artwork.update({
         where: { id },
         data: data as any

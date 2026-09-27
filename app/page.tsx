@@ -11,8 +11,9 @@ export default async function Home() {
     getSiteSettings()
   ]);
 
+  const explicitFeatured = artworks.find(a => a.isFeatured);
   const availableArtworks = artworks.filter(a => a.status === 'Available');
-  const featuredArtwork = availableArtworks.length > 0 ? availableArtworks[0] : artworks[0];
+  const featuredArtwork = explicitFeatured || (availableArtworks.length > 0 ? availableArtworks[0] : artworks[0]);
   const whatsAppLink = featuredArtwork ? getWhatsAppLink(featuredArtwork, settings.whatsappNumber) : `https://wa.me/${settings.whatsappNumber}`;
 
   return (

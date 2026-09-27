@@ -23,14 +23,17 @@ export function ArtworkForm({ initialData }: ArtworkFormProps) {
             status: "Available",
             image: "",
             tags: [],
+            isFeatured: false,
         }
     );
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        const { name, value } = e.target;
+        const { name, value, type } = e.target as HTMLInputElement;
+        const checked = (e.target as HTMLInputElement).checked;
+
         setFormData((prev) => ({
             ...prev,
-            [name]: name === "price" ? Number(value) : value,
+            [name]: type === "checkbox" ? checked : name === "price" ? Number(value) : value,
         }));
     };
 
@@ -170,6 +173,21 @@ export function ArtworkForm({ initialData }: ArtworkFormProps) {
                             className="w-full h-10 px-3 border border-charcoal/20"
                             placeholder="abstract, nature, dark"
                         />
+                    </div>
+
+                    <div className="pt-2">
+                        <label className="flex items-center gap-3 cursor-pointer p-3 bg-neutral-50 border border-neutral-200 rounded-sm">
+                            <input
+                                type="checkbox"
+                                name="isFeatured"
+                                checked={!!formData.isFeatured}
+                                onChange={handleChange}
+                                className="w-4 h-4 text-neutral-900 border-neutral-300 rounded focus:ring-neutral-900"
+                            />
+                            <span className="text-xs uppercase tracking-wider font-semibold text-neutral-900">
+                                Mark as Featured Acquisition on Homepage Spotlight
+                            </span>
+                        </label>
                     </div>
                 </div>
 
