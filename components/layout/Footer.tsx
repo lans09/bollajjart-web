@@ -20,7 +20,10 @@ export function Footer() {
                     </p>
                 </div>
 
-                <div className="flex gap-6 mt-4 md:mt-0 text-sm font-medium text-charcoal/80">
+                <div className="flex items-center gap-6 mt-4 md:mt-0 text-sm font-medium text-charcoal/80">
+                    <Link href="/about" className="hover:text-accent transition-colors">
+                        About
+                    </Link>
                     <a href="https://instagram.com/bollajjartistry" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">
                         Instagram
                     </a>

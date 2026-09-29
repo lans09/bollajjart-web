@@ -29,6 +29,9 @@ export function Header() {
                     <Link href="/#gallery" className="text-neutral-300 hover:text-white transition-colors font-medium">
                         Collection
                     </Link>
+                    <Link href="/about" className="text-neutral-300 hover:text-white transition-colors font-medium">
+                        About
+                    </Link>
                 </nav>
 
                 {/* Mobile Menu Toggle Button */}
@@ -56,6 +59,13 @@ export function Header() {
                         className="block py-2 text-xs font-sans uppercase tracking-[0.2em] text-neutral-300 hover:text-white"
                     >
                         Collection
+                    </Link>
+                    <Link
+                        href="/about"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="block py-2 text-xs font-sans uppercase tracking-[0.2em] text-neutral-300 hover:text-white"
+                    >
+                        About
                     </Link>
                 </div>
             )}
