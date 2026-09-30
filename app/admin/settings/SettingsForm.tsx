@@ -74,13 +74,16 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                 return;
             }
 
-            if (!res.ok) throw new Error("Failed to save settings");
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data.error || "Failed to save settings");
+            }
 
             router.refresh();
             alert("Settings and Categories saved successfully!");
-        } catch (error) {
-            console.error(error);
-            alert("Something went wrong saving settings.");
+        } catch (error: any) {
+            console.error("Settings save error:", error);
+            alert(error?.message || "Something went wrong saving settings.");
         } finally {
             setLoading(false);
         }

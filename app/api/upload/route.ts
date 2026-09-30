@@ -17,6 +17,20 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'No file provided' }, { status: 400 });
         }
 
+        const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
+        if (!ALLOWED_TYPES.includes(file.type)) {
+            return NextResponse.json({
+                error: 'Invalid file type. Please upload a valid image file (JPEG, PNG, WebP, AVIF, GIF).'
+            }, { status: 400 });
+        }
+
+        const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
+        if (file.size > MAX_SIZE_BYTES) {
+            return NextResponse.json({
+                error: 'File size exceeds 10MB limit. Please upload a smaller image.'
+            }, { status: 400 });
+        }
+
         const buffer = Buffer.from(await file.arrayBuffer());
         const timestamp = Date.now();
         const sanitizeFilename = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');

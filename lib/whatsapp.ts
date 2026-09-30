@@ -1,13 +1,21 @@
 import { Artwork } from "@/types/artwork";
 
-export function getWhatsAppLink(artwork: Artwork, phoneNumber: string = "1234567890") {
-    // In a real app, phoneNumber should come from config/env/db
-    const message = `Hello, I’m interested in this artwork from bollajjartistry:
+export function getWhatsAppLink(artwork: Artwork, phoneNumber: string = "447000000000") {
+    const cleanPhone = phoneNumber ? phoneNumber.replace(/\D/g, '') : "447000000000";
+
+    const origin = typeof window !== 'undefined' 
+        ? window.location.origin 
+        : (process.env.NEXT_PUBLIC_SITE_URL || '');
+
+    const artworkUrl = origin ? `${origin}/artwork/${artwork.id}` : `/artwork/${artwork.id}`;
+    const priceDisplay = artwork.price > 0 ? `${artwork.currency}${artwork.price.toLocaleString()}` : "Inquire for Price";
+
+    const message = `Hello Bollajj Artistry, I am interested in inquiring about this artwork:
 
 Title: ${artwork.title}
-Price: ${artwork.price > 0 ? artwork.currency + artwork.price : "Inquire"}
-Type: ${artwork.type}
-Link: ${typeof window !== 'undefined' ? window.location.href : ''}`;
+Price: ${priceDisplay}
+Medium: ${artwork.medium} (${artwork.type})
+Reference Link: ${artworkUrl}`;
 
-    return `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }

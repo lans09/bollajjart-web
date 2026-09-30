@@ -1,8 +1,17 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Container } from "../ui/Container";
 
 export function Footer() {
+    const pathname = usePathname();
+
+    if (pathname?.startsWith('/admin')) {
+        return null;
+    }
+
     return (
         <footer className="border-t border-charcoal/5 py-12 bg-background mt-auto">
             <Container className="flex flex-col md:flex-row items-center justify-between gap-6">

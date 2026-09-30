@@ -7,12 +7,15 @@ import { Artwork } from "@/types/artwork";
 
 export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }) {
     const router = useRouter();
+    const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
     const [artworks, setArtworks] = useState<Artwork[]>(initialArtworks);
     const [deleting, setDeleting] = useState<string | null>(null);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [statusFilter, setStatusFilter] = useState<string>("All");
 
     useEffect(() => {
-        setArtworks(initialArtworks);
-    }, [initialArtworks]);
+        setArtworks(initialArtworks.filter((art) => !deletedIds.has(art.id)));
+    }, [initialArtworks, deletedIds]);
 
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure you want to delete this artwork?")) return;
@@ -32,7 +35,8 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
                 throw new Error(data.error || "Failed to delete artwork");
             }
 
-            // Immediately reflect removal in UI
+            // Immediately reflect removal in UI and prevent revival
+            setDeletedIds((prev) => new Set(prev).add(id));
             setArtworks((prev) => prev.filter((art) => art.id !== id));
             router.refresh();
         } catch (error: any) {
@@ -43,8 +47,59 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
         }
     };
 
+    const filteredArtworks = artworks.filter((art) => {
+        if (statusFilter !== "All" && art.status !== statusFilter) return false;
+        if (searchQuery.trim()) {
+            const q = searchQuery.toLowerCase();
+            const matchTitle = art.title?.toLowerCase().includes(q);
+            const matchMedium = art.medium?.toLowerCase().includes(q);
+            const matchType = art.type?.toLowerCase().includes(q);
+            return matchTitle || matchMedium || matchType;
+        }
+        return true;
+    });
+
     return (
         <div className="space-y-4">
+            {/* Filter & Search Toolbar */}
+            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-white p-3 border border-neutral-200 shadow-2xs">
+                <div className="relative flex-1">
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search artworks by title, medium, category..."
+                        className="w-full h-9 pl-3 pr-8 text-xs font-sans border border-neutral-200 focus:outline-none focus:border-neutral-900 placeholder:text-neutral-400"
+                    />
+                    {searchQuery && (
+                        <button
+                            type="button"
+                            onClick={() => setSearchQuery("")}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-neutral-400 hover:text-neutral-800"
+                        >
+                            ✕
+                        </button>
+                    )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                    <select
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value)}
+                        className="h-9 px-3 text-xs font-sans border border-neutral-200 bg-white focus:outline-none focus:border-neutral-900"
+                    >
+                        <option value="All">All Statuses</option>
+                        <option value="Available">Available</option>
+                        <option value="Sold">Sold</option>
+                        <option value="Reserved">Reserved</option>
+                    </select>
+
+                    <span className="text-[11px] font-sans text-neutral-400 whitespace-nowrap px-1">
+                        Showing {filteredArtworks.length} of {artworks.length}
+                    </span>
+                </div>
+            </div>
+
             {/* Desktop Table View (Hidden on mobile) */}
             <div className="hidden md:block bg-white border border-neutral-200 rounded-sm overflow-x-auto shadow-xs">
                 <table className="w-full text-left text-sm">
@@ -59,7 +114,7 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-neutral-200">
-                        {artworks.map((art) => (
+                        {filteredArtworks.map((art) => (
                             <tr key={art.id} className="hover:bg-neutral-50/50 transition-colors">
                                 <td className="p-4 font-medium font-serif text-base text-neutral-900 flex items-center gap-2">
                                     {art.title}
@@ -101,7 +156,7 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
 
             {/* Mobile Card List View (Visible on mobile screens) */}
             <div className="md:hidden space-y-3">
-                {artworks.map((art) => (
+                {filteredArtworks.map((art) => (
                     <div key={art.id} className="bg-white border border-neutral-200 p-4 rounded-sm shadow-xs space-y-3">
                         <div className="flex justify-between items-start gap-3">
                             <div>
@@ -150,7 +205,22 @@ export function ArtworkTable({ initialArtworks }: { initialArtworks: Artwork[] }
 
             {artworks.length === 0 && (
                 <div className="p-12 text-center bg-white border border-neutral-200 text-neutral-400 font-sans text-xs uppercase tracking-widest">
-                    No artworks found in your database. Click "+ Add New Artwork" above.
+                    No artworks found in your database. Click &quot;+ Add New Artwork&quot; above.
+                </div>
+            )}
+
+            {artworks.length > 0 && filteredArtworks.length === 0 && (
+                <div className="p-12 text-center bg-white border border-neutral-200 space-y-3">
+                    <p className="text-neutral-500 font-sans text-xs uppercase tracking-widest">
+                        No artworks found matching &quot;{searchQuery || statusFilter}&quot;.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={() => { setSearchQuery(""); setStatusFilter("All"); }}
+                        className="px-4 py-2 border border-neutral-900 text-xs uppercase tracking-wider font-semibold hover:bg-neutral-900 hover:text-white transition-colors"
+                    >
+                        Reset Search Filters
+                    </button>
                 </div>
             )}
         </div>

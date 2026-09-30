@@ -6,13 +6,15 @@ export function middleware(request: NextRequest) {
 
     if (path.startsWith('/admin')) {
         const isLoginPage = path === '/admin/login';
+        const expectedToken = process.env.ADMIN_TOKEN || 'bollajj-studio-auth-token-v1';
         const token = request.cookies.get('admin_token')?.value;
+        const isValidToken = token === expectedToken;
 
-        if (!token && !isLoginPage) {
+        if (!isValidToken && !isLoginPage) {
             return NextResponse.redirect(new URL('/admin/login', request.url));
         }
 
-        if (token && isLoginPage) {
+        if (isValidToken && isLoginPage) {
             return NextResponse.redirect(new URL('/admin/dashboard', request.url));
         }
     }

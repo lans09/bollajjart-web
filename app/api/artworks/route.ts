@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getArtworks, createArtwork } from '@/lib/db';
 import { isAuthenticated } from '@/lib/auth';
 
@@ -14,9 +15,12 @@ export async function POST(request: Request) {
     try {
         const body = await request.json();
         const newArtwork = await createArtwork(body);
+        revalidatePath('/', 'layout');
+        revalidatePath('/admin/dashboard');
+        revalidatePath('/admin');
         return NextResponse.json(newArtwork);
-    } catch (error) {
-        console.error(error);
-        return NextResponse.json({ error: 'Failed to create artwork' }, { status: 500 });
+    } catch (error: any) {
+        console.error("Failed to create artwork:", error);
+        return NextResponse.json({ error: error?.message || 'Failed to create artwork' }, { status: 500 });
     }
 }

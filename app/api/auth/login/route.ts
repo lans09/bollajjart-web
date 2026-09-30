@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAdminCredentials } from '@/lib/auth';
+import { getAdminCredentials, ADMIN_COOKIE_NAME, ADMIN_TOKEN } from '@/lib/auth';
 
 export async function POST(request: Request) {
     try {
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
             const response = NextResponse.json({ success: true });
 
             // Set secure admin token cookie
-            response.cookies.set('admin_token', 'valid-token-hash', {
+            response.cookies.set(ADMIN_COOKIE_NAME, ADMIN_TOKEN, {
                 httpOnly: true,
                 path: '/',
                 maxAge: 60 * 60 * 24 * 7, // 1 week

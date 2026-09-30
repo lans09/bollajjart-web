@@ -12,9 +12,11 @@ export const metadata: Metadata = {
     },
 };
 
+export const dynamic = 'force-dynamic';
+
 export default async function AboutPage() {
     const settings = await getSiteSettings();
-    const whatsappNumber = settings.whatsappNumber || "447000000000";
+    const whatsappNumber = (settings.whatsappNumber || "447000000000").replace(/\D/g, "");
     const inquiryUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hello Bolaji, I would like to inquire about your art practice, exhibitions, or a bespoke commission.")}`;
 
     return (

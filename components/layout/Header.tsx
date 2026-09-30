@@ -3,10 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Container } from "../ui/Container";
 
 export function Header() {
+    const pathname = usePathname();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+    if (pathname?.startsWith('/admin')) {
+        return null;
+    }
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-neutral-800 bg-[#111111]/95 backdrop-blur-md transition-all text-white">

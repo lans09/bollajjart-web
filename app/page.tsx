@@ -5,16 +5,19 @@ import { Gallery } from "@/components/Gallery";
 import { getArtworks, getSiteSettings } from "@/lib/db";
 import { getWhatsAppLink } from "@/lib/whatsapp";
 
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
   const [artworks, settings] = await Promise.all([
     getArtworks(),
     getSiteSettings()
   ]);
 
+  const cleanWhatsAppNumber = (settings.whatsappNumber || "447000000000").replace(/\D/g, "");
   const explicitFeatured = artworks.find(a => a.isFeatured);
   const availableArtworks = artworks.filter(a => a.status === 'Available');
   const featuredArtwork = explicitFeatured || (availableArtworks.length > 0 ? availableArtworks[0] : artworks[0]);
-  const whatsAppLink = featuredArtwork ? getWhatsAppLink(featuredArtwork, settings.whatsappNumber) : `https://wa.me/${settings.whatsappNumber}`;
+  const whatsAppLink = featuredArtwork ? getWhatsAppLink(featuredArtwork, cleanWhatsAppNumber) : `https://wa.me/${cleanWhatsAppNumber}`;
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#1A1A1A]">
@@ -53,7 +56,7 @@ export default async function Home() {
               Explore Works
             </a>
             <a
-              href={`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent("Hello Bollajj Artistry, I am interested in inquiring about your artwork collection.")}`}
+              href={`https://wa.me/${cleanWhatsAppNumber}?text=${encodeURIComponent("Hello Bollajj Artistry, I am interested in inquiring about your artwork collection.")}`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-9 py-4 border border-neutral-700 text-neutral-300 hover:border-neutral-400 hover:text-white font-sans text-[11px] uppercase tracking-[0.25em] transition-all duration-300 font-medium"
@@ -190,7 +193,7 @@ export default async function Home() {
           </p>
           <div className="pt-4">
             <a
-              href={`https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent("Hello, I am interested in commissioning a custom artwork.")}`}
+              href={`https://wa.me/${cleanWhatsAppNumber}?text=${encodeURIComponent("Hello, I am interested in commissioning a custom artwork.")}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-block px-10 py-4 border border-white text-white font-sans text-[11px] uppercase tracking-[0.25em] hover:bg-white hover:text-black transition-all duration-300 font-medium"

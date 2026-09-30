@@ -14,6 +14,7 @@ interface ArtworkFormProps {
 export function ArtworkForm({ initialData, availableCategories }: ArtworkFormProps) {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     const categories = availableCategories && availableCategories.length > 0
         ? availableCategories
@@ -30,6 +31,9 @@ export function ArtworkForm({ initialData, availableCategories }: ArtworkFormPro
             type: categories[0] || "Physical",
             status: "Available",
             image: "",
+            description: "",
+            dimensions: "",
+            materials: "",
             tags: [],
             isFeatured: false,
         }
@@ -50,6 +54,37 @@ export function ArtworkForm({ initialData, availableCategories }: ArtworkFormPro
         setFormData((prev) => ({ ...prev, tags }));
     };
 
+    const handleDelete = async () => {
+        if (!initialData?.id) return;
+        if (!confirm(`Are you sure you want to permanently delete "${formData.title || 'this artwork'}"? This action cannot be undone.`)) {
+            return;
+        }
+
+        setDeleting(true);
+        try {
+            const res = await fetch(`/api/artworks/${initialData.id}`, { method: "DELETE" });
+
+            if (res.status === 401) {
+                alert("Your admin session expired. Please log in again.");
+                router.push("/admin/login");
+                return;
+            }
+
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data.error || "Failed to delete artwork.");
+            }
+
+            router.push("/admin/dashboard");
+            router.refresh();
+        } catch (error: any) {
+            console.error("Delete error:", error);
+            alert(error?.message || "Failed to delete artwork.");
+        } finally {
+            setDeleting(false);
+        }
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
@@ -64,6 +99,9 @@ export function ArtworkForm({ initialData, availableCategories }: ArtworkFormPro
                 type: formData.type || categories[0] || "Physical",
                 status: formData.status || "Available",
                 image: formData.image || "",
+                description: formData.description?.trim() || "",
+                dimensions: formData.dimensions?.trim() || "",
+                materials: formData.materials?.trim() || "",
                 tags: Array.isArray(formData.tags) ? formData.tags.filter(t => t && t.trim().length > 0) : [],
                 isFeatured: !!formData.isFeatured,
             };
@@ -102,38 +140,39 @@ export function ArtworkForm({ initialData, availableCategories }: ArtworkFormPro
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-8 bg-white p-8 border border-charcoal/10">
+        <form onSubmit={handleSubmit} className="space-y-8 bg-white p-8 border border-charcoal/10 shadow-xs">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                     <div className="space-y-2">
                         <label className="text-sm font-medium">Title</label>
                         <input
                             name="title"
-                            value={formData.title}
+                            value={formData.title || ""}
                             onChange={handleChange}
-                            className="w-full h-10 px-3 border border-charcoal/20"
+                            className="w-full h-10 px-3 border border-charcoal/20 focus:outline-none focus:border-neutral-900"
+                            placeholder="e.g. Silence in Ochre"
                             required
                         />
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Price</label>
+                            <label className="text-sm font-medium">Price (0 for Inquiry)</label>
                             <input
                                 type="number"
                                 name="price"
-                                value={formData.price}
+                                value={formData.price ?? 0}
                                 onChange={handleChange}
-                                className="w-full h-10 px-3 border border-charcoal/20"
+                                className="w-full h-10 px-3 border border-charcoal/20 focus:outline-none focus:border-neutral-900"
                             />
                         </div>
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Currency</label>
                             <select
                                 name="currency"
-                                value={formData.currency}
+                                value={formData.currency || "£"}
                                 onChange={handleChange}
-                                className="w-full h-10 px-3 border border-charcoal/20 bg-transparent"
+                                className="w-full h-10 px-3 border border-charcoal/20 bg-transparent focus:outline-none focus:border-neutral-900"
                             >
                                 <option value="£">£ (GBP)</option>
                                 <option value="$">$ (USD)</option>
@@ -147,9 +186,10 @@ export function ArtworkForm({ initialData, availableCategories }: ArtworkFormPro
                         <label className="text-sm font-medium">Medium</label>
                         <input
                             name="medium"
-                            value={formData.medium}
+                            value={formData.medium || ""}
                             onChange={handleChange}
-                            className="w-full h-10 px-3 border border-charcoal/20"
+                            className="w-full h-10 px-3 border border-charcoal/20 focus:outline-none focus:border-neutral-900"
+                            placeholder="e.g. Charcoal on Heavyweight Paper"
                             required
                         />
                     </div>
@@ -161,7 +201,7 @@ export function ArtworkForm({ initialData, availableCategories }: ArtworkFormPro
                                 name="type"
                                 value={formData.type}
                                 onChange={handleChange}
-                                className="w-full h-10 px-3 border border-charcoal/20 bg-transparent"
+                                className="w-full h-10 px-3 border border-charcoal/20 bg-transparent focus:outline-none focus:border-neutral-900"
                             >
                                 {categories.map((cat) => (
                                     <option key={cat} value={cat}>
@@ -178,9 +218,9 @@ export function ArtworkForm({ initialData, availableCategories }: ArtworkFormPro
                             <label className="text-sm font-medium">Status</label>
                             <select
                                 name="status"
-                                value={formData.status}
+                                value={formData.status || "Available"}
                                 onChange={handleChange}
-                                className="w-full h-10 px-3 border border-charcoal/20 bg-transparent"
+                                className="w-full h-10 px-3 border border-charcoal/20 bg-transparent focus:outline-none focus:border-neutral-900"
                             >
                                 <option value="Available">Available</option>
                                 <option value="Sold">Sold</option>
@@ -189,25 +229,38 @@ export function ArtworkForm({ initialData, availableCategories }: ArtworkFormPro
                         </div>
                     </div>
 
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium">Dimensions / Size</label>
-                        <input
-                            name="dimensions"
-                            value={formData.dimensions || ""}
-                            onChange={handleChange}
-                            className="w-full h-10 px-3 border border-charcoal/20"
-                            placeholder="e.g. 24x36 inches"
-                        />
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Dimensions / Size</label>
+                            <input
+                                name="dimensions"
+                                value={formData.dimensions || ""}
+                                onChange={handleChange}
+                                className="w-full h-10 px-3 border border-charcoal/20 focus:outline-none focus:border-neutral-900"
+                                placeholder="e.g. 24 x 36 inches"
+                            />
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Materials</label>
+                            <input
+                                name="materials"
+                                value={formData.materials || ""}
+                                onChange={handleChange}
+                                className="w-full h-10 px-3 border border-charcoal/20 focus:outline-none focus:border-neutral-900"
+                                placeholder="e.g. Willow charcoal, archival fixative"
+                            />
+                        </div>
                     </div>
 
                     <div className="space-y-2">
                         <label className="text-sm font-medium">Tags (comma separated)</label>
                         <input
                             name="tags"
-                            value={formData.tags?.join(", ")}
+                            value={formData.tags?.join(", ") || ""}
                             onChange={handleTagsChange}
-                            className="w-full h-10 px-3 border border-charcoal/20"
-                            placeholder="abstract, nature, dark"
+                            className="w-full h-10 px-3 border border-charcoal/20 focus:outline-none focus:border-neutral-900"
+                            placeholder="portrait, charcoal, abstract"
                         />
                     </div>
 
@@ -233,25 +286,52 @@ export function ArtworkForm({ initialData, availableCategories }: ArtworkFormPro
                         value={formData.image || ""}
                         onChange={(url) => setFormData((prev) => ({ ...prev, image: url }))}
                     />
+
+                    <div className="space-y-2 pt-2">
+                        <label className="text-sm font-medium">Artwork Narrative / Description</label>
+                        <textarea
+                            name="description"
+                            value={formData.description || ""}
+                            onChange={handleChange}
+                            rows={6}
+                            className="w-full p-3 border border-charcoal/20 text-sm font-sans focus:outline-none focus:border-neutral-900 leading-relaxed"
+                            placeholder="Share the story, inspiration, or emotional narrative behind this piece. This will be prominently showcased on the artwork page and quick view modal."
+                        />
+                    </div>
                 </div>
             </div>
 
-            <div className="flex justify-end gap-4 pt-4 border-t border-charcoal/10">
-                <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => router.back()}
-                    disabled={loading}
-                >
-                    Cancel
-                </Button>
-                <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-32"
-                >
-                    {loading ? "Saving..." : "Save Artwork"}
-                </Button>
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 border-t border-charcoal/10">
+                {initialData?.id ? (
+                    <button
+                        type="button"
+                        onClick={handleDelete}
+                        disabled={deleting || loading}
+                        className="px-4 py-2.5 bg-red-50 text-red-700 border border-red-200 text-xs font-sans uppercase tracking-wider font-semibold hover:bg-red-100 transition-colors disabled:opacity-50"
+                    >
+                        {deleting ? "Deleting Artwork..." : "Delete Artwork"}
+                    </button>
+                ) : (
+                    <div />
+                )}
+
+                <div className="flex gap-4">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => router.back()}
+                        disabled={loading || deleting}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        disabled={loading || deleting}
+                        className="w-36"
+                    >
+                        {loading ? "Saving..." : initialData ? "Save Changes" : "Create Artwork"}
+                    </Button>
+                </div>
             </div>
         </form>
     );

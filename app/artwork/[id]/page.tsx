@@ -8,6 +8,8 @@ import { getWhatsAppLink } from "@/lib/whatsapp";
 
 type Params = Promise<{ id: string }>;
 
+export const dynamic = 'force-dynamic';
+
 export async function generateStaticParams() {
     const artworks = await getArtworks();
     return artworks.map((artwork) => ({
