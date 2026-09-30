@@ -8,11 +8,13 @@ export default function AdminLogin() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
     const router = useRouter();
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         setError("");
+        setLoading(true);
 
         try {
             const res = await fetch("/api/auth/login", {
@@ -22,12 +24,16 @@ export default function AdminLogin() {
             });
 
             if (res.ok) {
-                router.push("/admin/dashboard");
+                // Hard navigation to flush client router cache and guarantee cookie delivery
+                window.location.href = "/admin/dashboard";
             } else {
-                setError("Invalid credentials");
+                const data = await res.json().catch(() => ({}));
+                setError(data.error || "Invalid credentials");
+                setLoading(false);
             }
         } catch {
-            setError("Something went wrong");
+            setError("Something went wrong. Please try again.");
+            setLoading(false);
         }
     }
 
@@ -64,8 +70,8 @@ export default function AdminLogin() {
 
                     {error && <p className="text-red-500 text-sm text-center">{error}</p>}
 
-                    <Button type="submit" className="w-full">
-                        Enter Studio
+                    <Button type="submit" disabled={loading} className="w-full">
+                        {loading ? "Entering Studio..." : "Enter Studio"}
                     </Button>
                 </form>
             </div>
