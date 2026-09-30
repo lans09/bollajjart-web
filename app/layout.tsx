@@ -18,8 +18,17 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "bollajjartistry",
-  description: "A bespoke art portfolio and inquiry-based storefront.",
+  title: "Bollajj Artistry | Curated Art Portfolio & Gallery",
+  description: "A bespoke art portfolio and inquiry-based storefront celebrating the beauty in the struggle through charcoal and mixed mediums.",
+  icons: {
+    icon: [
+      { url: "/icon.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+    shortcut: "/icon.png",
+  },
 };
 
 export default function RootLayout({
