@@ -87,7 +87,11 @@ export const DEFAULT_CATEGORY_STORIES: Record<string, string> = {
     "All": "A curated anthology of Bolaji's figurative and portrait studies, chronicling human resilience, expression, and the beauty found within everyday struggle.",
     "Physical": "Original tangible masterpieces crafted with raw charcoal, layered textures, and archival sealants for discerning collectors.",
     "Fine Art Print": "Museum-grade giclée reproductions on heavyweight archival cotton rag, capturing every delicate gradient and stroke.",
-    "Originals": "One-of-a-kind studio originals documenting profound human expressions, societal struggles, and emotional resilience."
+    "Originals": "One-of-a-kind studio originals documenting profound human expressions, societal struggles, and emotional resilience.",
+    "Larger Than Life": "Monumental portraits that magnify the human spirit, confronting the viewer with scale, visceral emotion, and raw presence.",
+    "The Fence": "An evocative series examining barriers, confinement, and the longing for freedom through intense contrasts of shadow and light.",
+    "Beauty in the Struggle": "The signature suite documenting how ordinary people navigate adversity, uncovering dignity, joy, and unyielding triumph in the process.",
+    "Independent Works": "Singular studio explorations in charcoal and mixed mediums, capturing intimate, spontaneous moments of human contemplation."
 };
 
 // Site Settings

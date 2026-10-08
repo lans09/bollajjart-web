@@ -10,12 +10,14 @@ interface GalleryProps {
     initialArtworks: Artwork[];
     whatsappNumber?: string;
     categories?: string[];
+    categoryStories?: Record<string, string>;
 }
 
 export function Gallery({
     initialArtworks,
     whatsappNumber = "447000000000",
     categories = ["Physical", "Fine Art Print", "Originals"],
+    categoryStories,
 }: GalleryProps) {
     const [searchQuery, setSearchQuery] = useState("");
     const [filterType, setFilterType] = useState<string>("All");
@@ -26,6 +28,29 @@ export function Gallery({
         const list = categories && categories.length > 0 ? categories : ["Physical", "Fine Art Print", "Originals"];
         return ["All", ...list];
     }, [categories]);
+
+    // Curatorial stories for each category - seamlessly editable via admin
+    const activeStory = useMemo(() => {
+        if (categoryStories) {
+            if (filterType === "All" && categoryStories["All"]) {
+                return categoryStories["All"];
+            }
+            if (categoryStories[filterType]) {
+                return categoryStories[filterType];
+            }
+        }
+        const defaults: Record<string, string> = {
+            "All": "A curated anthology of Bolaji's figurative and portrait studies, chronicling human resilience, expression, and the beauty found within everyday struggle.",
+            "Physical": "Original tangible masterpieces crafted with raw charcoal, layered textures, and archival sealants for discerning collectors.",
+            "Fine Art Print": "Museum-grade giclée reproductions on heavyweight archival cotton rag, capturing every delicate gradient and stroke.",
+            "Originals": "One-of-a-kind studio originals documenting profound human expressions, societal struggles, and emotional resilience.",
+            "Larger Than Life": "Monumental portraits that magnify the human spirit, confronting the viewer with scale, visceral emotion, and raw presence.",
+            "The Fence": "An evocative series examining barriers, confinement, and the longing for freedom through intense contrasts of shadow and light.",
+            "Beauty in the Struggle": "The signature suite documenting how ordinary people navigate adversity, uncovering dignity, joy, and unyielding triumph in the process.",
+            "Independent Works": "Singular studio explorations in charcoal and mixed mediums, capturing intimate, spontaneous moments of human contemplation."
+        };
+        return defaults[filterType] || `Curated charcoal studies exploring human emotion and form in the ${filterType} collection.`;
+    }, [categoryStories, filterType]);
 
     const filteredArtworks = useMemo(() => {
         return initialArtworks.filter((art) => {
@@ -63,7 +88,7 @@ export function Gallery({
     };
 
     return (
-        <div className="space-y-10">
+        <div className="space-y-12">
             {/* Gallery Navigation & Filter Bar */}
             <div className="space-y-6 pb-6 border-b border-neutral-200">
                 {/* Primary Series & Collection Tabs */}
@@ -169,6 +194,32 @@ export function Gallery({
                 </div>
             </div>
 
+            {/* Curatorial Story Inscription - Pure Museum Wall Elegance */}
+            {activeStory && (
+                <AnimatePresence mode="wait">
+                    <motion.div
+                        key={filterType}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.3, ease: "easeOut" }}
+                        className="text-center py-2 px-4 max-w-2xl mx-auto space-y-3"
+                    >
+                        <div className="flex items-center justify-center gap-3">
+                            <span className="w-8 h-[1px] bg-neutral-300" />
+                            <span className="text-[10px] font-sans uppercase tracking-[0.3em] text-[#D4AF37] font-semibold">
+                                {filterType === "All" ? "Collection Overview" : filterType}
+                            </span>
+                            <span className="w-8 h-[1px] bg-neutral-300" />
+                        </div>
+
+                        <p className="font-serif italic text-base sm:text-lg text-neutral-600 leading-relaxed font-light">
+                            &ldquo;{activeStory}&rdquo;
+                        </p>
+                    </motion.div>
+                </AnimatePresence>
+            )}
+
             {/* Artworks Grid Layout */}
             <motion.div
                 layout
@@ -205,7 +256,7 @@ export function Gallery({
                     </p>
                     <button
                         onClick={resetFilters}
-                        className="px-6 py-2.5 border border-neutral-900 text-neutral-900 text-[10px] font-sans uppercase tracking-[0.2em] hover:bg-neutral-900 hover:text-white transition-all font-medium"
+                        className="px-6 py-2.5 border border-neutral-900 text-neutral-900 text-[10px] font-sans uppercase tracking-[0.2em] hover:bg-neutral-900 hover:text-white transition-all font-medium cursor-pointer"
                     >
                         Reset All Filters
                     </button>
