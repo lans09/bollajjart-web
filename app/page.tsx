@@ -176,7 +176,12 @@ export default async function Home() {
         </div>
 
         {/* Filterable Editorial Gallery */}
-        <Gallery initialArtworks={artworks} categories={settings.categories} whatsappNumber={settings.whatsappNumber} />
+        <Gallery
+          initialArtworks={artworks}
+          categories={settings.categories}
+          categoryStories={(settings as any).categoryStories}
+          whatsappNumber={settings.whatsappNumber}
+        />
       </Container>
 
       {/* 4. Custom Commission Section */}

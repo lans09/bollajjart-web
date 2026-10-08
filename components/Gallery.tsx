@@ -10,9 +10,15 @@ interface GalleryProps {
     initialArtworks: Artwork[];
     whatsappNumber?: string;
     categories?: string[];
+    categoryStories?: Record<string, string>;
 }
 
-export function Gallery({ initialArtworks, whatsappNumber = "447000000000", categories = ["Physical", "Fine Art Print", "Originals"] }: GalleryProps) {
+export function Gallery({
+    initialArtworks,
+    whatsappNumber = "447000000000",
+    categories = ["Physical", "Fine Art Print", "Originals"],
+    categoryStories
+}: GalleryProps) {
     const [searchQuery, setSearchQuery] = useState("");
     const [filterType, setFilterType] = useState<string>("All");
     const [filterStatus, setFilterStatus] = useState<"All" | "Available" | "Sold">("All");
@@ -22,6 +28,31 @@ export function Gallery({ initialArtworks, whatsappNumber = "447000000000", cate
         const list = categories && categories.length > 0 ? categories : ["Physical", "Fine Art Print", "Originals"];
         return ["All", ...list];
     }, [categories]);
+
+    const activeCategoryStory = useMemo(() => {
+        if (categoryStories) {
+            if (filterType === "All" && categoryStories["All"]) {
+                return categoryStories["All"];
+            }
+            if (categoryStories[filterType]) {
+                return categoryStories[filterType];
+            }
+        }
+        // Fallbacks
+        if (filterType === "Physical") {
+            return "Original tangible masterpieces crafted with raw charcoal, layered textures, and archival sealants for discerning collectors.";
+        }
+        if (filterType === "Fine Art Print") {
+            return "Museum-grade giclée reproductions on heavyweight archival cotton rag, capturing every delicate gradient and stroke.";
+        }
+        if (filterType === "Originals") {
+            return "One-of-a-kind studio originals documenting profound human expressions, societal struggles, and emotional resilience.";
+        }
+        if (filterType === "All") {
+            return "A curated anthology of Bolaji's figurative and portrait studies, chronicling human resilience, expression, and the beauty found within everyday struggle.";
+        }
+        return `A curated selection of works from the ${filterType} collection, reflecting Bolaji's exploration of emotional depth and human stories.`;
+    }, [categoryStories, filterType]);
 
     const filteredArtworks = useMemo(() => {
         return initialArtworks.filter((art) => {
@@ -104,6 +135,36 @@ export function Gallery({ initialArtworks, whatsappNumber = "447000000000", cate
                     )}
                 </div>
             </div>
+
+            {/* Dynamic Category Story / Synopsis Banner */}
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key={filterType}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                    className="relative bg-[#F5F4F0] border-l-2 border-[#D4AF37] border-y border-r border-neutral-200/90 p-5 sm:p-7 shadow-2xs"
+                >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2.5">
+                        <div className="flex items-center gap-2.5">
+                            <span className="text-[10px] font-sans uppercase tracking-[0.3em] text-[#D4AF37] font-semibold">
+                                Category Synopsis
+                            </span>
+                            <span className="text-neutral-300 text-xs">•</span>
+                            <span className="text-xs font-serif text-neutral-900 font-medium tracking-wide">
+                                {filterType === "All" ? "Collection Overview" : filterType}
+                            </span>
+                        </div>
+                        <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-400">
+                            {filteredArtworks.length} {filteredArtworks.length === 1 ? 'Artwork' : 'Artworks'} in View
+                        </span>
+                    </div>
+                    <p className="font-serif italic text-base sm:text-lg text-neutral-800 leading-relaxed font-light max-w-4xl">
+                        &ldquo;{activeCategoryStory}&rdquo;
+                    </p>
+                </motion.div>
+            </AnimatePresence>
 
             {/* Results Count & Reset */}
             <div className="flex justify-between items-center text-[11px] font-sans uppercase tracking-[0.15em] text-neutral-400">

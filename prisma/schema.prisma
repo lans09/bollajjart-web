@@ -33,5 +33,6 @@ model SiteSettings {
   whatsappNumber String   @default("447000000000")
   contactEmail   String   @default("contact@bollajjartistry.com")
   categories     String[] @default(["Physical", "Fine Art Print", "Originals"])
+  categoryStories Json?   @default("{}")
   updatedAt      DateTime @updatedAt
 }

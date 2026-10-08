@@ -83,6 +83,13 @@ export async function deleteArtwork(id: string) {
     }
 }
 
+export const DEFAULT_CATEGORY_STORIES: Record<string, string> = {
+    "All": "A curated anthology of Bolaji's figurative and portrait studies, chronicling human resilience, expression, and the beauty found within everyday struggle.",
+    "Physical": "Original tangible masterpieces crafted with raw charcoal, layered textures, and archival sealants for discerning collectors.",
+    "Fine Art Print": "Museum-grade giclée reproductions on heavyweight archival cotton rag, capturing every delicate gradient and stroke.",
+    "Originals": "One-of-a-kind studio originals documenting profound human expressions, societal struggles, and emotional resilience."
+};
+
 // Site Settings
 export async function getSiteSettings() {
     try {
@@ -94,12 +101,23 @@ export async function getSiteSettings() {
             settings = await prisma.siteSettings.create({
                 data: {
                     id: 'main',
-                    categories: ['Physical', 'Fine Art Print', 'Originals']
+                    categories: ['Physical', 'Fine Art Print', 'Originals'],
+                    categoryStories: DEFAULT_CATEGORY_STORIES
                 }
             });
         }
 
-        return settings;
+        const rawStories = (settings?.categoryStories && typeof settings.categoryStories === 'object')
+            ? (settings.categoryStories as Record<string, string>)
+            : {};
+
+        return {
+            ...settings,
+            categoryStories: {
+                ...DEFAULT_CATEGORY_STORIES,
+                ...rawStories
+            }
+        };
     } catch (error) {
         console.error("Failed to fetch site settings:", error);
         // Return default fallback if DB fails
@@ -111,6 +129,7 @@ export async function getSiteSettings() {
             whatsappNumber: '447000000000',
             contactEmail: 'contact@bollajjartistry.com',
             categories: ['Physical', 'Fine Art Print', 'Originals'],
+            categoryStories: DEFAULT_CATEGORY_STORIES,
             updatedAt: new Date()
         };
     }
@@ -123,6 +142,7 @@ export async function updateSiteSettings(data: {
     whatsappNumber?: string;
     contactEmail?: string;
     categories?: string[];
+    categoryStories?: Record<string, string> | any;
 }) {
     return await prisma.siteSettings.upsert({
         where: { id: 'main' },
