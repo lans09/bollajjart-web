@@ -179,7 +179,6 @@ export default async function Home() {
         <Gallery
           initialArtworks={artworks}
           categories={settings.categories}
-          categoryStories={(settings as any).categoryStories}
           whatsappNumber={settings.whatsappNumber}
         />
       </Container>

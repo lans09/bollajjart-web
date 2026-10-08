@@ -10,14 +10,12 @@ interface GalleryProps {
     initialArtworks: Artwork[];
     whatsappNumber?: string;
     categories?: string[];
-    categoryStories?: Record<string, string>;
 }
 
 export function Gallery({
     initialArtworks,
     whatsappNumber = "447000000000",
     categories = ["Physical", "Fine Art Print", "Originals"],
-    categoryStories
 }: GalleryProps) {
     const [searchQuery, setSearchQuery] = useState("");
     const [filterType, setFilterType] = useState<string>("All");
@@ -28,31 +26,6 @@ export function Gallery({
         const list = categories && categories.length > 0 ? categories : ["Physical", "Fine Art Print", "Originals"];
         return ["All", ...list];
     }, [categories]);
-
-    const activeCategoryStory = useMemo(() => {
-        if (categoryStories) {
-            if (filterType === "All" && categoryStories["All"]) {
-                return categoryStories["All"];
-            }
-            if (categoryStories[filterType]) {
-                return categoryStories[filterType];
-            }
-        }
-        // Fallbacks
-        if (filterType === "Physical") {
-            return "Original tangible masterpieces crafted with raw charcoal, layered textures, and archival sealants for discerning collectors.";
-        }
-        if (filterType === "Fine Art Print") {
-            return "Museum-grade giclée reproductions on heavyweight archival cotton rag, capturing every delicate gradient and stroke.";
-        }
-        if (filterType === "Originals") {
-            return "One-of-a-kind studio originals documenting profound human expressions, societal struggles, and emotional resilience.";
-        }
-        if (filterType === "All") {
-            return "A curated anthology of Bolaji's figurative and portrait studies, chronicling human resilience, expression, and the beauty found within everyday struggle.";
-        }
-        return `A curated selection of works from the ${filterType} collection, reflecting Bolaji's exploration of emotional depth and human stories.`;
-    }, [categoryStories, filterType]);
 
     const filteredArtworks = useMemo(() => {
         return initialArtworks.filter((art) => {
@@ -70,7 +43,7 @@ export function Gallery({
                 const query = searchQuery.toLowerCase();
                 const matchesTitle = art.title.toLowerCase().includes(query);
                 const matchesMedium = art.medium.toLowerCase().includes(query);
-                const matchesTags = art.tags?.some((t) => t.toLowerCase().includes(query));
+                const matchesTags = art.tags?.some((t) => t.toLowerCase() === query);
 
                 if (!matchesTitle && !matchesMedium && !matchesTags) {
                     return false;
@@ -81,109 +54,122 @@ export function Gallery({
         });
     }, [initialArtworks, filterType, filterStatus, searchQuery]);
 
+    const isFiltered = searchQuery !== "" || filterType !== "All" || filterStatus !== "All";
+
+    const resetFilters = () => {
+        setSearchQuery("");
+        setFilterType("All");
+        setFilterStatus("All");
+    };
+
     return (
-        <div className="space-y-12">
-            {/* Minimalist Editorial Filter Bar */}
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-neutral-200">
-                {/* Clean Filter Tabs */}
-                <div className="flex flex-wrap items-center justify-center gap-6 text-[11px] font-sans uppercase tracking-[0.2em]">
-                    {categoryFilters.map((type) => (
-                        <button
-                            key={type}
-                            onClick={() => setFilterType(type)}
-                            className={`pb-1 transition-all font-medium ${
-                                filterType === type
-                                    ? "text-neutral-900 border-b-2 border-neutral-900 font-semibold"
-                                    : "text-neutral-400 hover:text-neutral-700 border-b-2 border-transparent"
-                            }`}
-                        >
-                            {type === "All" ? "All Works" : type}
-                        </button>
-                    ))}
-                    <span className="text-neutral-300">|</span>
-                    {(["All", "Available", "Sold"] as const).map((status) => (
-                        <button
-                            key={status}
-                            onClick={() => setFilterStatus(status)}
-                            className={`pb-1 transition-all font-medium ${
-                                filterStatus === status
-                                    ? "text-neutral-900 border-b-2 border-neutral-900 font-semibold"
-                                    : "text-neutral-400 hover:text-neutral-700 border-b-2 border-transparent"
-                            }`}
-                        >
-                            {status === "All" ? "All Status" : status}
-                        </button>
-                    ))}
+        <div className="space-y-10">
+            {/* Gallery Navigation & Filter Bar */}
+            <div className="space-y-6 pb-6 border-b border-neutral-200">
+                {/* Primary Series & Collection Tabs */}
+                <div className="flex items-center justify-start sm:justify-center overflow-x-auto no-scrollbar gap-8 pb-1">
+                    {categoryFilters.map((type) => {
+                        const isActive = filterType === type;
+                        return (
+                            <button
+                                key={type}
+                                onClick={() => setFilterType(type)}
+                                className={`shrink-0 pb-2 text-[11px] sm:text-xs font-sans uppercase tracking-[0.22em] transition-all relative ${
+                                    isActive
+                                        ? "text-neutral-950 font-semibold"
+                                        : "text-neutral-400 hover:text-neutral-800 font-medium"
+                                }`}
+                            >
+                                {type === "All" ? "All Works" : type}
+                                {isActive && (
+                                    <motion.div
+                                        layoutId="activeCategoryIndicator"
+                                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-neutral-950"
+                                        transition={{ duration: 0.25 }}
+                                    />
+                                )}
+                            </button>
+                        );
+                    })}
                 </div>
 
-                {/* Minimalist Underlined Search Bar */}
-                <div className="relative w-full md:w-72">
-                    <input
-                        type="text"
-                        placeholder="SEARCH PORTFOLIO..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pb-1 text-[11px] font-sans tracking-[0.15em] uppercase bg-transparent border-b border-neutral-300 focus:outline-none focus:border-neutral-900 transition-colors text-neutral-900 placeholder:text-neutral-400"
-                    />
-                    {searchQuery && (
-                        <button
-                            onClick={() => setSearchQuery("")}
-                            className="absolute right-0 top-0 text-[10px] text-neutral-400 hover:text-neutral-900 uppercase tracking-widest font-sans"
-                        >
-                            CLEAR
-                        </button>
-                    )}
-                </div>
-            </div>
-
-            {/* Dynamic Category Story / Synopsis Banner */}
-            <AnimatePresence mode="wait">
-                <motion.div
-                    key={filterType}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.3, ease: "easeOut" }}
-                    className="relative bg-[#F5F4F0] border-l-2 border-[#D4AF37] border-y border-r border-neutral-200/90 p-5 sm:p-7 shadow-2xs"
-                >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2.5">
-                        <div className="flex items-center gap-2.5">
-                            <span className="text-[10px] font-sans uppercase tracking-[0.3em] text-[#D4AF37] font-semibold">
-                                Category Synopsis
-                            </span>
-                            <span className="text-neutral-300 text-xs">•</span>
-                            <span className="text-xs font-serif text-neutral-900 font-medium tracking-wide">
-                                {filterType === "All" ? "Collection Overview" : filterType}
-                            </span>
-                        </div>
-                        <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-400">
-                            {filteredArtworks.length} {filteredArtworks.length === 1 ? 'Artwork' : 'Artworks'} in View
-                        </span>
+                {/* Secondary Utility Controls Bar */}
+                <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-2">
+                    {/* Status Toggle Pills */}
+                    <div className="flex items-center gap-1.5 p-1 bg-neutral-100 rounded-xs">
+                        {(["All", "Available", "Sold"] as const).map((status) => {
+                            const isActive = filterStatus === status;
+                            return (
+                                <button
+                                    key={status}
+                                    onClick={() => setFilterStatus(status)}
+                                    className={`px-3 py-1.5 text-[10px] font-sans uppercase tracking-[0.18em] transition-all rounded-2xs ${
+                                        isActive
+                                            ? "bg-neutral-900 text-white font-medium shadow-2xs"
+                                            : "text-neutral-500 hover:text-neutral-900 font-normal"
+                                    }`}
+                                >
+                                    {status === "All" ? "All Status" : status}
+                                </button>
+                            );
+                        })}
                     </div>
-                    <p className="font-serif italic text-base sm:text-lg text-neutral-800 leading-relaxed font-light max-w-4xl">
-                        &ldquo;{activeCategoryStory}&rdquo;
-                    </p>
-                </motion.div>
-            </AnimatePresence>
 
-            {/* Results Count & Reset */}
-            <div className="flex justify-between items-center text-[11px] font-sans uppercase tracking-[0.15em] text-neutral-400">
-                <span>{filteredArtworks.length} {filteredArtworks.length === 1 ? 'ARTWORK' : 'ARTWORKS'} DISPLAYED</span>
-                {(searchQuery || filterType !== "All" || filterStatus !== "All") && (
-                    <button
-                        onClick={() => {
-                            setSearchQuery("");
-                            setFilterType("All");
-                            setFilterStatus("All");
-                        }}
-                        className="text-neutral-900 hover:underline font-medium"
-                    >
-                        RESET FILTERS
-                    </button>
-                )}
+                    {/* Results Count & Reset Filter */}
+                    <div className="flex items-center gap-4 text-[11px] font-sans uppercase tracking-[0.18em] text-neutral-400">
+                        <span>
+                            {filteredArtworks.length} {filteredArtworks.length === 1 ? "Artwork" : "Artworks"}
+                        </span>
+                        {isFiltered && (
+                            <>
+                                <span className="text-neutral-300">•</span>
+                                <button
+                                    onClick={resetFilters}
+                                    className="text-neutral-900 hover:underline font-medium cursor-pointer"
+                                >
+                                    Reset Filters
+                                </button>
+                            </>
+                        )}
+                    </div>
+
+                    {/* Minimalist Search Input */}
+                    <div className="relative w-full md:w-64">
+                        <div className="relative flex items-center">
+                            <svg
+                                className="absolute left-0 w-3.5 h-3.5 text-neutral-400 pointer-events-none"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                                />
+                            </svg>
+                            <input
+                                type="text"
+                                placeholder="SEARCH PORTFOLIO..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full pl-6 pr-12 pb-1 text-[11px] font-sans tracking-[0.15em] uppercase bg-transparent border-b border-neutral-300 focus:outline-none focus:border-neutral-900 transition-colors text-neutral-900 placeholder:text-neutral-400"
+                            />
+                            {searchQuery && (
+                                <button
+                                    onClick={() => setSearchQuery("")}
+                                    className="absolute right-0 text-[10px] text-neutral-400 hover:text-neutral-900 uppercase tracking-widest font-sans"
+                                >
+                                    CLEAR
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            {/* Grid Layout */}
+            {/* Artworks Grid Layout */}
             <motion.div
                 layout
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12"
@@ -196,7 +182,7 @@ export function Gallery({
                             initial={{ opacity: 0, y: 15 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: 15 }}
-                            transition={{ duration: 0.4 }}
+                            transition={{ duration: 0.35 }}
                         >
                             <ArtworkCard
                                 artwork={artwork}
@@ -208,19 +194,20 @@ export function Gallery({
                 </AnimatePresence>
             </motion.div>
 
+            {/* Empty State */}
             {filteredArtworks.length === 0 && (
-                <div className="text-center py-24 border border-neutral-200 bg-[#F5F4F0] p-8 space-y-4">
-                    <p className="text-neutral-800 font-serif text-2xl font-normal">No artworks found in this selection.</p>
-                    <p className="text-[11px] font-sans tracking-[0.15em] text-neutral-400 uppercase">Adjust your search query or filter parameters.</p>
+                <div className="text-center py-20 border border-neutral-200 bg-[#F5F4F0] p-8 space-y-4">
+                    <p className="text-neutral-800 font-serif text-2xl font-normal">
+                        No artworks found in this selection.
+                    </p>
+                    <p className="text-[11px] font-sans tracking-[0.15em] text-neutral-400 uppercase">
+                        Try selecting another category or resetting your search filter.
+                    </p>
                     <button
-                        onClick={() => {
-                            setSearchQuery("");
-                            setFilterType("All");
-                            setFilterStatus("All");
-                        }}
+                        onClick={resetFilters}
                         className="px-6 py-2.5 border border-neutral-900 text-neutral-900 text-[10px] font-sans uppercase tracking-[0.2em] hover:bg-neutral-900 hover:text-white transition-all font-medium"
                     >
-                        RESET ALL FILTERS
+                        Reset All Filters
                     </button>
                 </div>
             )}
