@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Artwork } from "@/types/artwork";
 import { getWhatsAppLink } from "@/lib/whatsapp";
+import { ArtworkEmailDossier } from "@/components/ArtworkEmailDossier";
 
 interface QuickViewModalProps {
     artwork: Artwork | null;
@@ -121,6 +122,13 @@ export function QuickViewModal({ artwork, whatsappNumber, onClose }: QuickViewMo
                                         {artwork.status === "Sold" ? "ACQUIRED / SOLD" : "RESERVED"}
                                     </button>
                                 )}
+
+                                <ArtworkEmailDossier
+                                    artworkId={artwork.id}
+                                    artworkTitle={artwork.title}
+                                    compact={true}
+                                    autoSendOnView={false}
+                                />
 
                                 <div className="flex justify-between items-center text-[10px] font-sans uppercase tracking-[0.15em] text-neutral-400 pt-2">
                                     <Link

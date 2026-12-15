@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { getArtworkById, getArtworks, getSiteSettings } from "@/lib/db";
 import { getWhatsAppLink } from "@/lib/whatsapp";
+import { ArtworkEmailDossier } from "@/components/ArtworkEmailDossier";
 
 type Params = Promise<{ id: string }>;
 
@@ -146,6 +147,12 @@ export default async function ArtworkPage(props: { params: Params }) {
                             <p className="text-[11px] font-sans text-neutral-400 leading-relaxed text-center">
                                 Direct studio inquiries are answered personally via WhatsApp. Includes signed Certificate of Authenticity.
                             </p>
+
+                            <ArtworkEmailDossier
+                                artworkId={artwork.id}
+                                artworkTitle={artwork.title}
+                                autoSendOnView={true}
+                            />
                         </div>
 
                         {/* Tags */}
